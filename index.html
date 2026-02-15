@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="mg">
+<head>
+    <meta charset="UTF-8">
+    <title>MENTALISME PRO - MAHAITIA N</title>
+    <style>
+        :root { --neon: #00f2fe; --purple: #bc13fe; --bg: #010103; --wrong-red: #ff4444; --correct-green: #00ff88; }
+        
+        body { 
+            background: var(--bg); color: white; font-family: 'Segoe UI', sans-serif; margin: 0;
+            background-image: linear-gradient(rgba(0,0,0,0.92), rgba(0,0,0,0.92)), url('https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=1000');
+            background-size: cover; background-attachment: fixed; overflow: hidden;
+        }
+
+        /* NEURON FLOW ANIMATION */
+        .neuron-container { width: 100%; height: 3px; background: rgba(0,242,254,0.1); position: relative; overflow: hidden; margin: 10px 0; }
+        .neuron-pulse {
+            width: 40%; height: 100%;
+            background: linear-gradient(90deg, transparent, var(--neon), transparent);
+            position: absolute; animation: neuronFlow 2s infinite linear;
+            box-shadow: 0 0 15px var(--neon);
+        }
+        @keyframes neuronFlow { 0% { left: -50%; } 100% { left: 100%; } }
+
+        /* BRAIN ANIMATION */
+        .brain-container { display: flex; justify-content: center; padding: 15px 0; }
+        .brain-neon { 
+            width: 75px; height: 75px; fill: var(--neon); 
+            filter: drop-shadow(0 0 10px var(--neon));
+            animation: pulseBrain 2s infinite ease-in-out; 
+        }
+        @keyframes pulseBrain { 
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.15); opacity: 1; filter: drop-shadow(0 0 25px var(--neon)); }
+        }
+
+        /* POPUP STYLER */
+        #popup { 
+            position: fixed; top: -150px; left: 50%; transform: translateX(-50%); 
+            padding: 20px 30px; border-radius: 15px; z-index: 10000; 
+            transition: 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55); 
+            text-align: center; font-weight: bold; min-width: 250px;
+            text-transform: uppercase; letter-spacing: 1px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            border: 2px solid transparent;
+        }
+        .correct { top: 40px !important; background: rgba(0, 255, 136, 0.9); color: #003311; border-color: var(--correct-green) !important; }
+        .wrong { top: 40px !important; background: rgba(255, 68, 68, 0.9); color: white; border-color: var(--wrong-red) !important; }
+        .info { top: 40px !important; background: rgba(188, 19, 254, 0.9); color: white; border-color: var(--purple) !important; }
+
+        /* DESIGN INTERFACE */
+        .screen { height: 100vh; display: flex; flex-direction: column; padding: 25px; box-sizing: border-box; }
+        .hidden { display: none !important; }
+        .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; overflow-y: auto; flex-grow: 1; margin-top: 10px; }
+        .cap-card { 
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(0,242,254,0.15); 
+            padding: 18px; border-radius: 15px; text-align: center; transition: 0.3s;
+        }
+        .cap-card.active { border-left: 6px solid var(--neon); background: rgba(0,242,254,0.05); }
+        .cap-card.locked { opacity: 0.25; filter: grayscale(1); }
+
+        .btn-cyber { 
+            background: transparent; border: 2px solid var(--neon); color: var(--neon); 
+            padding: 16px; margin: 10px 0; width: 100%; font-weight: bold; cursor: pointer;
+            text-transform: uppercase; letter-spacing: 2px;
+            clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%);
+            transition: 0.3s;
+        }
+        .btn-cyber:hover { background: var(--neon); color: black; box-shadow: 0 0 20px var(--neon); }
+
+        #chrono { font-size: 5.5em; text-align: center; color: var(--neon); text-shadow: 0 0 25px var(--neon); font-family: monospace; }
+        .pdf-view { background: #fdfdfd; color: #1a1a1a; padding: 35px; border-radius: 20px; flex-grow: 1; overflow-y: auto; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+    <div id="popup"></div>
+
+    <div id="home" class="screen">
+        <div class="brain-container">
+            <svg class="brain-neon" viewBox="0 0 24 24"><path d="M13,3.03V5.05C16.39,5.54 19,8.46 19,12C19,15.54 16.39,18.46 13,18.95V20.97C17.5,20.46 21,16.63 21,12C21,7.37 17.5,3.54 13,3.03M11,3.03C6.5,3.54 3,7.37 3,12C3,16.63 6.5,20.46 11,20.97V18.95C7.61,18.46 5,15.54 5,12C5,8.46 7.61,5.54 11,5.05V3.03M12,9C10.34,9 9,10.34 9,12C9,13.66 10.34,15 12,15C13.66,15 15,13.66 15,12C15,10.34 13.66,9 12,9Z" /></svg>
+        </div>
+        
+        <div class="neuron-container"><div class="neuron-pulse"></div></div>
+
+        <h1 style="text-align:center; color:var(--neon); margin:5px 0; letter-spacing:6px; font-size: 1.8em;">MENTALISME PRO</h1>
+        <p style="text-align:center; font-size:9px; color:var(--purple); letter-spacing:4px; margin-bottom:15px; opacity: 0.8;">BY MAHAITIA N</p>
+
+        <div class="menu-grid" id="chapter-menu"></div>
+        
+        <button class="btn-cyber" onclick="startChallenge()" style="border-color:var(--purple); color:var(--purple);">⚡ CHALLENGE (<span id="rem-game">2</span>/2)</button>
+    </div>
+
+    <div id="lesson-screen" class="screen hidden">
+        <div class="pdf-view" id="lesson-content"></div>
+        <button class="btn-cyber" onclick="finishLesson()">VAKY & TOHIZANA</button>
+    </div>
+
+    <div id="game-screen" class="screen hidden">
+        <div id="chrono">15</div>
+        <div id="game-area"></div>
+    </div>
+
+    <script src="lesona.js"></script>
+    <script src="exercice.js"></script>
+
+    <script>
+        let progression = parseInt(localStorage.getItem('m_prog') || 1);
+        let gamesDone = parseInt(localStorage.getItem('m_games') || 0);
+        let lastDate = localStorage.getItem('m_date');
+        const today = new Date().toDateString();
+
+        // Fanamarinana ny daty
+        if(lastDate !== today) {
+            gamesDone = 0;
+            localStorage.setItem('m_games', 0);
+        }
+
+        function initMenu() {
+            const menu = document.getElementById('chapter-menu');
+            menu.innerHTML = "";
+            for(let i=1; i<=20; i++) {
+                let status = (i <= progression) ? "active" : "locked";
+                menu.innerHTML += `<div class="cap-card ${status}" onclick="readCap(${i})">
+                    <span style="font-size:10px; color:var(--neon)">LEVEL</span><br>
+                    <b>CAP ${i}</b>
+                </div>`;
+            }
+            document.getElementById('rem-game').innerText = 2 - gamesDone;
+        }
+
+        function readCap(id) {
+            if(id > progression) {
+                showPopup("Mbola mihidy ity ambaratonga ity!", "wrong");
+                return;
+            }
+            document.getElementById('home').classList.add('hidden');
+            document.getElementById('lesson-screen').classList.remove('hidden');
+            document.getElementById('lesson-content').innerHTML = chapters[id-1].body;
+        }
+
+        function finishLesson() {
+            if(lastDate !== today) {
+                progression++;
+                localStorage.setItem('m_prog', progression);
+                localStorage.setItem('m_date', today);
+                showPopup("Toko vaovao misokatra!", "correct");
+            }
+            location.reload();
+        }
+
+        function startChallenge() {
+            if(lastDate !== today) { 
+                showPopup("Vakio aloha ny lesona androany!", "info"); 
+                return; 
+            }
+            if(gamesDone >= 2) { 
+                showPopup("Diso! Efa feno 2 fa rahampitso indray", "info"); 
+                return; 
+            }
+            document.getElementById('home').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function checkAns(user, correct) {
+            clearInterval(window.timer);
+            if(user === correct) { 
+                showPopup("MARINA TENINAO!", "correct"); 
+            } else { 
+                showPopup("DISO ENAO!", "wrong"); 
+            }
+            gamesDone++;
+            localStorage.setItem('m_games', gamesDone);
+            setTimeout(() => location.reload(), 2200);
+        }
+
+        function showPopup(t, c) {
+            const p = document.getElementById('popup');
+            p.innerText = t;
+            p.className = c;
+            // Esorina rehefa afaka 2 segondra
+            setTimeout(() => { p.style.top = "-150px"; }, 2000);
+        }
+
+        initMenu();
+    </script>
+</body>
+</html>
